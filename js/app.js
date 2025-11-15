@@ -84,20 +84,14 @@ class App {
      * 핸들러 초기화
      */
     initHandlers() {
-        this.fileHandler = new FileHandler();
+        // 의존성 주입 순서 중요 (의존성이 없는 것부터)
         this.imageHandler = new ImageHandler();
-        this.ocrHandler = new OCRHandler();
         this.pdfHandler = new PDFHandler();
-        this.overlayManager = new OverlayManager();
+        this.overlayManager = new OverlayManager(this.imageHandler);
+        this.ocrHandler = new OCRHandler(this.overlayManager, this.imageHandler);
+        this.fileHandler = new FileHandler(this.imageHandler, this.ocrHandler, this.pdfHandler, this.overlayManager);
 
-        // 전역 접근을 위해 window 객체에 할당
-        window.fileHandler = this.fileHandler;
-        window.imageHandler = this.imageHandler;
-        window.ocrHandler = this.ocrHandler;
-        window.pdfHandler = this.pdfHandler;
-        window.overlayManager = this.overlayManager;
-
-        console.log('모든 핸들러 초기화 완료');
+        console.log('모든 핸들러 초기화 완료 (의존성 주입)');
     }
 
     /**

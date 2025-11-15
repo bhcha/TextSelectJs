@@ -4,7 +4,8 @@
  */
 
 class OverlayManager {
-    constructor() {
+    constructor(imageHandler) {
+        this.imageHandler = imageHandler;
         this.overlayElements = [];
         this.scale = { x: 1, y: 1 };
         this.container = null;
@@ -39,22 +40,20 @@ class OverlayManager {
         this.clearOverlays();
 
         // 현재 스케일 계산 및 오버레이 레이어 크기 설정
-        if (window.imageHandler) {
-            const dimensions = window.imageHandler.getDimensions();
-            this.scale = dimensions.scale;
+        const dimensions = this.imageHandler.getDimensions();
+        this.scale = dimensions.scale;
 
-            // 오버레이 레이어 크기를 실제 표시된 이미지 크기에 맞춤
-            const sourceImage = document.getElementById('source-image');
-            if (sourceImage) {
-                this.container.style.width = `${sourceImage.offsetWidth}px`;
-                this.container.style.height = `${sourceImage.offsetHeight}px`;
-            }
+        // 오버레이 레이어 크기를 실제 표시된 이미지 크기에 맞춤
+        const sourceImage = document.getElementById(CONFIG.ELEMENT_IDS.SOURCE_IMAGE);
+        if (sourceImage) {
+            this.container.style.width = `${sourceImage.offsetWidth}px`;
+            this.container.style.height = `${sourceImage.offsetHeight}px`;
         }
 
         console.log(`${ocrData.words.length}개 단어 오버레이 생성 중...`);
         console.log('Scale:', this.scale);
         console.log('Original dimensions:', originalDimensions);
-        console.log('Display dimensions:', window.imageHandler?.displayDimensions);
+        console.log('Display dimensions:', this.imageHandler.displayDimensions);
 
         // 각 단어에 대해 오버레이 생성
         ocrData.words.forEach((word, index) => {

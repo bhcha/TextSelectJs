@@ -4,7 +4,12 @@
  */
 
 class FileHandler {
-    constructor() {
+    constructor(imageHandler, ocrHandler, pdfHandler, overlayManager) {
+        this.imageHandler = imageHandler;
+        this.ocrHandler = ocrHandler;
+        this.pdfHandler = pdfHandler;
+        this.overlayManager = overlayManager;
+
         this.supportedFormats = [
             ...CONFIG.SUPPORTED_FORMATS.IMAGE,
             ...CONFIG.SUPPORTED_FORMATS.PDF
@@ -91,24 +96,15 @@ class FileHandler {
      * @returns {Promise}
      */
     async processImage(file) {
-        // ImageHandler가 정의되어 있는지 확인
-        if (typeof window.imageHandler === 'undefined') {
-            throw new Error('ImageHandler가 초기화되지 않았습니다.');
-        }
-
         // 진행 상태 표시
         Utils.showProgress(CONFIG.MESSAGES.IMAGE_LOADING);
 
         try {
             // 이미지 로드
-            await window.imageHandler.loadImage(file);
+            await this.imageHandler.loadImage(file);
 
             // OCR 처리
-            if (typeof window.ocrHandler !== 'undefined') {
-                await window.ocrHandler.recognizeImage(file);
-            } else {
-                throw new Error('OCRHandler가 초기화되지 않았습니다.');
-            }
+            await this.ocrHandler.recognizeImage(file);
 
             // 진행 상태 숨기기
             Utils.hideProgress();
@@ -141,20 +137,15 @@ class FileHandler {
      * @returns {Promise}
      */
     async processPDF(file) {
-        // PDFHandler가 정의되어 있는지 확인
-        if (typeof window.pdfHandler === 'undefined') {
-            throw new Error('PDFHandler가 초기화되지 않았습니다.');
-        }
-
         // 진행 상태 표시
         Utils.showProgress(CONFIG.MESSAGES.PDF_LOADING);
 
         try {
             // PDF Handler 초기화 (첫 실행 시)
-            await window.pdfHandler.initialize();
+            await this.pdfHandler.initialize();
 
             // PDF 로드 및 렌더링
-            const pdfInfo = await window.pdfHandler.loadPDF(file);
+            const pdfInfo = await this.pdfHandler.loadPDF(file);
 
             // 진행 상태 숨기기
             Utils.hideProgress();
@@ -216,9 +207,7 @@ class FileHandler {
         this.currentFileType = null;
 
         // PDF Handler 리셋
-        if (window.pdfHandler) {
-            window.pdfHandler.reset();
-        }
+        this.pdfHandler.reset();
 
         Utils.resetContentArea();
     }

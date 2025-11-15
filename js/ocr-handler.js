@@ -4,7 +4,9 @@
  */
 
 class OCRHandler {
-    constructor() {
+    constructor(overlayManager, imageHandler) {
+        this.overlayManager = overlayManager;
+        this.imageHandler = imageHandler;
         this.worker = null;
         this.languages = CONFIG.OCR.LANGUAGES;
         this.isInitialized = false;
@@ -137,13 +139,11 @@ class OCRHandler {
             const processedResult = this.processOCRResult(data);
 
             // 오버레이 생성
-            if (window.overlayManager && window.imageHandler) {
-                const dimensions = window.imageHandler.getDimensions();
-                window.overlayManager.createOverlays(
-                    processedResult,
-                    dimensions.original
-                );
-            }
+            const dimensions = this.imageHandler.getDimensions();
+            this.overlayManager.createOverlays(
+                processedResult,
+                dimensions.original
+            );
 
             Utils.updateProgress(100, 'OCR 완료!');
 
