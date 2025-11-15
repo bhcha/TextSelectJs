@@ -88,6 +88,10 @@ class App {
         this.imageHandler = new ImageHandler();
         this.pdfHandler = new PDFHandler();
         this.overlayManager = new OverlayManager(this.imageHandler);
+
+        // 순환 의존성 해결: imageHandler에 overlayManager 설정
+        this.imageHandler.setOverlayManager(this.overlayManager);
+
         this.ocrHandler = new OCRHandler(this.overlayManager, this.imageHandler);
         this.fileHandler = new FileHandler(this.imageHandler, this.ocrHandler, this.pdfHandler, this.overlayManager);
 

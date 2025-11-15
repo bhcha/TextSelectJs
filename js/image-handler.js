@@ -5,9 +5,18 @@
 
 class ImageHandler {
     constructor() {
+        this.overlayManager = null;
         this.currentImage = null;
         this.originalDimensions = { width: 0, height: 0 };
         this.displayDimensions = { width: 0, height: 0 };
+    }
+
+    /**
+     * OverlayManager 설정 (순환 의존성 해결)
+     * @param {OverlayManager} overlayManager - 오버레이 매니저
+     */
+    setOverlayManager(overlayManager) {
+        this.overlayManager = overlayManager;
     }
 
     /**
@@ -65,9 +74,9 @@ class ImageHandler {
      * @param {string} imageSrc - 이미지 소스 (Data URL)
      */
     displayImage(imageSrc) {
-        const imageContainer = document.getElementById('image-container');
-        const sourceImage = document.getElementById('source-image');
-        const pdfContainer = document.getElementById('pdf-container');
+        const imageContainer = document.getElementById(CONFIG.ELEMENT_IDS.IMAGE_CONTAINER);
+        const sourceImage = document.getElementById(CONFIG.ELEMENT_IDS.SOURCE_IMAGE);
+        const pdfContainer = document.getElementById(CONFIG.ELEMENT_IDS.PDF_CONTAINER);
         const pdfControls = document.getElementById('pdf-controls');
 
         if (!imageContainer || !sourceImage) {
@@ -105,7 +114,7 @@ class ImageHandler {
      * 표시 크기 업데이트
      */
     updateDisplayDimensions() {
-        const sourceImage = document.getElementById('source-image');
+        const sourceImage = document.getElementById(CONFIG.ELEMENT_IDS.SOURCE_IMAGE);
         if (sourceImage) {
             const oldDimensions = { ...this.displayDimensions };
 
@@ -126,9 +135,9 @@ class ImageHandler {
      * 오버레이 스케일 업데이트
      */
     updateOverlayScale() {
-        if (window.overlayManager) {
+        if (this.overlayManager) {
             const scale = this.getScale();
-            window.overlayManager.updateScale(
+            this.overlayManager.updateScale(
                 this.displayDimensions,
                 this.originalDimensions
             );
@@ -178,9 +187,9 @@ class ImageHandler {
         this.originalDimensions = { width: 0, height: 0 };
         this.displayDimensions = { width: 0, height: 0 };
 
-        const sourceImage = document.getElementById('source-image');
-        const imageOverlay = document.getElementById('image-overlay-layer');
-        const imageContainer = document.getElementById('image-container');
+        const sourceImage = document.getElementById(CONFIG.ELEMENT_IDS.SOURCE_IMAGE);
+        const imageOverlay = document.getElementById(CONFIG.ELEMENT_IDS.IMAGE_OVERLAY_LAYER);
+        const imageContainer = document.getElementById(CONFIG.ELEMENT_IDS.IMAGE_CONTAINER);
 
         if (sourceImage) sourceImage.src = '';
         if (imageOverlay) imageOverlay.innerHTML = '';
