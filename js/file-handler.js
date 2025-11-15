@@ -113,11 +113,11 @@ class FileHandler {
             Utils.hideElement('upload-area');
 
             // 컨텐츠 영역 표시
-            Utils.showElement('content-area');
+            Utils.showElement(CONFIG.ELEMENT_IDS.CONTENT_AREA);
 
             // PDF 컨테이너 숨기고 이미지 컨테이너 표시
-            const imageContainer = document.getElementById('image-container');
-            const pdfContainer = document.getElementById('pdf-container');
+            const imageContainer = document.getElementById(CONFIG.ELEMENT_IDS.IMAGE_CONTAINER);
+            const pdfContainer = document.getElementById(CONFIG.ELEMENT_IDS.PDF_CONTAINER);
 
             if (imageContainer) imageContainer.style.display = 'block';
             if (pdfContainer) pdfContainer.style.display = 'none';
@@ -154,11 +154,11 @@ class FileHandler {
             Utils.hideElement('upload-area');
 
             // 컨텐츠 영역 표시
-            Utils.showElement('content-area');
+            Utils.showElement(CONFIG.ELEMENT_IDS.CONTENT_AREA);
 
             // 이미지 컨테이너 숨기고 PDF 컨테이너 표시
-            const imageContainer = document.getElementById('image-container');
-            const pdfContainer = document.getElementById('pdf-container');
+            const imageContainer = document.getElementById(CONFIG.ELEMENT_IDS.IMAGE_CONTAINER);
+            const pdfContainer = document.getElementById(CONFIG.ELEMENT_IDS.PDF_CONTAINER);
 
             if (imageContainer) imageContainer.style.display = 'none';
             if (pdfContainer) pdfContainer.style.display = 'block';

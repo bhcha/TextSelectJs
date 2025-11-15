@@ -29,7 +29,7 @@ class OverlayManager {
         this.originalDimensions = originalDimensions;
 
         // 컨테이너 가져오기
-        this.container = document.getElementById('image-overlay-layer');
+        this.container = document.getElementById(CONFIG.ELEMENT_IDS.IMAGE_OVERLAY_LAYER);
 
         if (!this.container) {
             console.error('오버레이 컨테이너를 찾을 수 없습니다.');

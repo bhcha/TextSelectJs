@@ -22,7 +22,7 @@ class PDFHandler {
             console.log('PDF Handler 초기화 중...');
 
             // embed 요소 가져오기
-            this.embedElement = document.getElementById('pdf-embed');
+            this.embedElement = document.getElementById(CONFIG.ELEMENT_IDS.PDF_EMBED);
 
             if (!this.embedElement) {
                 throw new Error('PDF embed 요소를 찾을 수 없습니다.');
