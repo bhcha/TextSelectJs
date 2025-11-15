@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="이미지와 PDF에서 텍스트를 선택하고 복사할 수 있는 웹 애플리케이션">
+    <title>ImgTextSelectJS - 이미지/PDF 텍스트 선택기</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- Tesseract.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.0/dist/tesseract.min.js"></script>
+</head>
+<body>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+
+            <!-- File Upload Area -->
+            <div id="upload-area" class="upload-area">
+                <div class="upload-box">
+                    <div class="upload-icon">📁</div>
+                    <h2>파일을 업로드하세요</h2>
+                    <p class="upload-description">
+                        이미지 (JPEG, PNG, GIF, WebP) 또는 PDF 파일을 드래그앤드롭하거나 클릭하여 선택하세요
+                    </p>
+                    <p class="upload-limit">
+                        최대 크기: 이미지 10MB, PDF 50MB
+                    </p>
+                    <input type="file" id="file-input" accept="image/*,.pdf" hidden>
+                    <button id="file-select-btn" class="btn btn-primary">파일 선택</button>
+                </div>
+            </div>
+
+            <!-- Progress Area -->
+            <div id="progress-area" class="progress-area hidden">
+                <div class="progress-container">
+                    <div class="progress-header">
+                        <span id="progress-status" class="progress-status">처리 중...</span>
+                        <span id="progress-percent" class="progress-percent">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="progress-fill" class="progress-fill"></div>
+                    </div>
+                    <button id="cancel-btn" class="btn btn-secondary">취소</button>
+                </div>
+            </div>
+
+            <!-- Content Display Area -->
+            <div id="content-area" class="content-area hidden">
+
+                <!-- Controls -->
+                <div class="controls">
+                    <div class="controls-left">
+                        <span id="file-info" class="file-info"></span>
+                        <button id="close-file-btn" class="btn-close" title="닫기">✕</button>
+                    </div>
+                    <!-- PDF는 브라우저 네이티브 컨트롤 사용 -->
+                </div>
+
+                <!-- Image Container -->
+                <div id="image-container" class="image-container" style="display: none;">
+                    <div class="image-wrapper">
+                        <img id="source-image" alt="업로드된 이미지">
+                        <div id="image-overlay-layer" class="overlay-layer"></div>
+                    </div>
+                </div>
+
+                <!-- PDF Container (브라우저 네이티브 뷰어 사용) -->
+                <div id="pdf-container" class="pdf-container" style="display: none;">
+                    <embed id="pdf-embed" type="application/pdf">
+                </div>
+
+                <!-- Info Panel -->
+                <div class="info-panel">
+                    <p class="info-text">
+                        💡 <strong>팁:</strong> 마우스로 텍스트를 드래그하여 선택하고 Ctrl+C (또는 ⌘+C)로 복사할 수 있습니다. 다른 파일을 드래그앤드롭하여 변경할 수 있습니다.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Error Message -->
+            <div id="error-area" class="error-area hidden">
+                <div class="error-box">
+                    <div class="error-icon">⚠️</div>
+                    <h3 id="error-title">오류가 발생했습니다</h3>
+                    <p id="error-message"></p>
+                    <button id="retry-btn" class="btn btn-primary">다시 시도</button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 ImgTextSelectJS |
+                <a href="https://github.com/naptha/tesseract.js" target="_blank">Tesseract.js</a>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- JavaScript Modules -->
+    <script src="js/utils.js"></script>
+    <script src="js/file-handler.js"></script>
+    <script src="js/image-handler.js"></script>
+    <script src="js/ocr-handler.js"></script>
+    <script src="js/pdf-handler.js"></script>
+    <script src="js/overlay-manager.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
