@@ -193,70 +193,12 @@ class OCRHandler {
      */
     processOCRResult(data) {
         // Tesseract.js v6.0.0: 데이터가 blocks 계층 구조로 제공됨
-        // data.blocks[].paragraphs[].lines[].words[] 형태
-
-        const allWords = [];
-        const allLines = [];
-        const allParagraphs = [];
-
-        // blocks가 없으면 빈 배열로 초기화
         const blocks = data.blocks || [];
 
-        // blocks 순회하며 데이터 추출
-        blocks.forEach(block => {
-            if (!block.paragraphs) return;
-
-            block.paragraphs.forEach(para => {
-                // 단락 데이터 추출
-                allParagraphs.push({
-                    text: para.text,
-                    confidence: para.confidence,
-                    bbox: {
-                        x0: para.bbox.x0,
-                        y0: para.bbox.y0,
-                        x1: para.bbox.x1,
-                        y1: para.bbox.y1
-                    }
-                });
-
-                if (!para.lines) return;
-
-                para.lines.forEach(line => {
-                    // 줄 데이터 추출
-                    allLines.push({
-                        text: line.text,
-                        confidence: line.confidence,
-                        bbox: {
-                            x0: line.bbox.x0,
-                            y0: line.bbox.y0,
-                            x1: line.bbox.x1,
-                            y1: line.bbox.y1
-                        },
-                        words: line.words ? line.words.map(w => w.text) : []
-                    });
-
-                    if (!line.words) return;
-
-                    // 단어 데이터 추출
-                    line.words.forEach(word => {
-                        // 신뢰도가 너무 낮거나 텍스트가 없는 단어 제외
-                        if (word.confidence > CONFIG.OCR.MIN_CONFIDENCE && word.text.trim().length > 0) {
-                            allWords.push({
-                                text: word.text,
-                                confidence: word.confidence,
-                                bbox: {
-                                    x0: word.bbox.x0,
-                                    y0: word.bbox.y0,
-                                    x1: word.bbox.x1,
-                                    y1: word.bbox.y1
-                                },
-                                baseline: word.baseline
-                            });
-                        }
-                    });
-                });
-            });
-        });
+        // 계층적 데이터 추출
+        const allParagraphs = this.extractParagraphs(blocks);
+        const allLines = this.extractLines(blocks);
+        const allWords = this.extractWords(blocks);
 
         console.log('추출된 데이터:', {
             words: allWords.length,
@@ -270,14 +212,125 @@ class OCRHandler {
             words: allWords,
             lines: allLines,
             paragraphs: allParagraphs,
-            // 메타데이터
-            metadata: {
-                totalWords: allWords.length,
-                totalLines: allLines.length,
-                totalParagraphs: allParagraphs.length,
-                averageConfidence: this.calculateAverageConfidence(allWords),
-                languages: this.languages
+            metadata: this.createMetadata(allWords, allLines, allParagraphs)
+        };
+    }
+
+    /**
+     * 단락 데이터 추출
+     * @param {Array} blocks - OCR blocks
+     * @returns {Array} 단락 배열
+     */
+    extractParagraphs(blocks) {
+        const paragraphs = [];
+
+        for (const block of blocks) {
+            if (!block.paragraphs) continue;
+
+            for (const para of block.paragraphs) {
+                paragraphs.push({
+                    text: para.text,
+                    confidence: para.confidence,
+                    bbox: {
+                        x0: para.bbox.x0,
+                        y0: para.bbox.y0,
+                        x1: para.bbox.x1,
+                        y1: para.bbox.y1
+                    }
+                });
             }
+        }
+
+        return paragraphs;
+    }
+
+    /**
+     * 줄 데이터 추출
+     * @param {Array} blocks - OCR blocks
+     * @returns {Array} 줄 배열
+     */
+    extractLines(blocks) {
+        const lines = [];
+
+        for (const block of blocks) {
+            if (!block.paragraphs) continue;
+
+            for (const para of block.paragraphs) {
+                if (!para.lines) continue;
+
+                for (const line of para.lines) {
+                    lines.push({
+                        text: line.text,
+                        confidence: line.confidence,
+                        bbox: {
+                            x0: line.bbox.x0,
+                            y0: line.bbox.y0,
+                            x1: line.bbox.x1,
+                            y1: line.bbox.y1
+                        },
+                        words: line.words ? line.words.map(w => w.text) : []
+                    });
+                }
+            }
+        }
+
+        return lines;
+    }
+
+    /**
+     * 단어 데이터 추출
+     * @param {Array} blocks - OCR blocks
+     * @returns {Array} 단어 배열
+     */
+    extractWords(blocks) {
+        const words = [];
+
+        for (const block of blocks) {
+            if (!block.paragraphs) continue;
+
+            for (const para of block.paragraphs) {
+                if (!para.lines) continue;
+
+                for (const line of para.lines) {
+                    if (!line.words) continue;
+
+                    for (const word of line.words) {
+                        // 신뢰도가 너무 낮거나 텍스트가 없는 단어 제외
+                        if (word.confidence > CONFIG.OCR.MIN_CONFIDENCE && word.text.trim().length > 0) {
+                            words.push({
+                                text: word.text,
+                                confidence: word.confidence,
+                                bbox: {
+                                    x0: word.bbox.x0,
+                                    y0: word.bbox.y0,
+                                    x1: word.bbox.x1,
+                                    y1: word.bbox.y1
+                                },
+                                baseline: word.baseline
+                            });
+                        }
+                    }
+                }
+            }
+        }
+
+        return words;
+    }
+
+    /**
+     * 메타데이터 생성
+     * @param {Array} words - 단어 배열
+     * @param {Array} lines - 줄 배열
+     * @param {Array} paragraphs - 단락 배열
+     * @returns {Object} 메타데이터
+     */
+    createMetadata(words, lines, paragraphs) {
+        return {
+            totalWords: words.length,
+            totalLines: lines.length,
+            totalParagraphs: paragraphs.length,
+            averageConfidence: this.calculateAverageConfidence(words),
+            languages: this.languages
         };
     }
 
