@@ -10,13 +10,7 @@ class PDFHandler {
         this.embedElement = null;
 
         // PDF 뷰어 설정 (URL 매개변수)
-        this.viewerOptions = {
-            toolbar: 0,        // 툴바 숨김 (0: 숨김, 1: 표시)
-            navpanes: 0,       // 사이드 패널 숨김 (0: 숨김, 1: 표시)
-            scrollbar: 1,      // 스크롤바 표시 (0: 숨김, 1: 표시)
-            view: 'FitH',      // 페이지 가로 맞춤 (Fit, FitH, FitV)
-            pagemode: 'none'   // 패널 모드 (none, thumbs, bookmarks)
-        };
+        this.viewerOptions = { ...CONFIG.PDF_VIEWER.DEFAULT_OPTIONS };
     }
 
     /**
@@ -51,7 +45,7 @@ class PDFHandler {
     async loadPDF(file) {
         try {
             console.log('PDF 로딩 중...', file.name);
-            Utils.updateProgress(30, 'PDF 파일 읽는 중...');
+            Utils.updateProgress(30, CONFIG.MESSAGES.PDF_READING);
 
             // 이전 Blob URL 정리
             if (this.pdfBlobUrl) {
@@ -62,7 +56,7 @@ class PDFHandler {
             this.pdfBlobUrl = URL.createObjectURL(file);
             this.currentPDF = file;
 
-            Utils.updateProgress(70, 'PDF 표시 중...');
+            Utils.updateProgress(70, CONFIG.MESSAGES.PDF_DISPLAYING);
 
             // URL 매개변수 생성
             const params = this.buildURLParameters();

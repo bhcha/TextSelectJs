@@ -6,7 +6,7 @@
 class OCRHandler {
     constructor() {
         this.worker = null;
-        this.languages = ['kor', 'eng']; // 한국어 + 영어
+        this.languages = CONFIG.OCR.LANGUAGES;
         this.isInitialized = false;
         this.isProcessing = false;
         this.currentProgress = 0;
@@ -24,7 +24,7 @@ class OCRHandler {
 
         try {
             console.log('OCR Worker 초기화 시작...');
-            Utils.updateProgress(5, 'OCR 엔진 초기화 중...');
+            Utils.updateProgress(5, CONFIG.MESSAGES.OCR_INIT);
 
             // Tesseract.js 사용 가능 여부 확인
             if (typeof Tesseract === 'undefined') {
@@ -37,12 +37,12 @@ class OCRHandler {
                 logger: (m) => {
                     // 진행 상황 로깅
                     if (m.status === 'loading tesseract core') {
-                        Utils.updateProgress(10, 'OCR 코어 로딩 중...');
+                        Utils.updateProgress(CONFIG.OCR.PROGRESS.CORE_LOAD.start, CONFIG.MESSAGES.OCR_CORE_LOAD);
                     } else if (m.status === 'initializing tesseract') {
-                        Utils.updateProgress(30, 'OCR 초기화 중...');
+                        Utils.updateProgress(CONFIG.OCR.PROGRESS.INITIALIZATION.start, CONFIG.MESSAGES.OCR_INITIALIZING);
                     } else if (m.status === 'loading language traineddata') {
-                        const percent = 30 + (m.progress * 40);
-                        Utils.updateProgress(percent, '언어 데이터 로딩 중...');
+                        const percent = CONFIG.OCR.PROGRESS.LANGUAGE_DATA.start + (m.progress * (CONFIG.OCR.PROGRESS.LANGUAGE_DATA.end - CONFIG.OCR.PROGRESS.LANGUAGE_DATA.start));
+                        Utils.updateProgress(percent, CONFIG.MESSAGES.OCR_LANG_LOAD);
                     } else if (m.status === 'initializing api') {
                         Utils.updateProgress(75, 'API 초기화 중...');
                     } else if (m.status === 'initialized api') {
@@ -240,7 +240,7 @@ class OCRHandler {
                     // 단어 데이터 추출
                     line.words.forEach(word => {
                         // 신뢰도가 너무 낮거나 텍스트가 없는 단어 제외
-                        if (word.confidence > 30 && word.text.trim().length > 0) {
+                        if (word.confidence > CONFIG.OCR.MIN_CONFIDENCE && word.text.trim().length > 0) {
                             allWords.push({
                                 text: word.text,
                                 confidence: word.confidence,

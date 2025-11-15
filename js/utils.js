@@ -75,12 +75,12 @@ const Utils = {
      * @param {string} type - 타입 (success, error, warning)
      * @param {number} duration - 표시 시간 (ms)
      */
-    showToast(message, type = 'success', duration = 3000) {
-        const container = document.getElementById('toast-container');
+    showToast(message, type = 'success', duration = CONFIG.TOAST_DURATION) {
+        const container = document.getElementById(CONFIG.ELEMENT_IDS.TOAST_CONTAINER);
         if (!container) return;
 
         const toast = document.createElement('div');
-        toast.className = `toast ${type}`;
+        toast.className = `${CONFIG.CSS_CLASSES.TOAST} ${type}`;
         toast.textContent = message;
 
         container.appendChild(toast);
@@ -97,25 +97,25 @@ const Utils = {
      * @param {string} message - 에러 메시지
      */
     showError(title, message) {
-        const errorArea = document.getElementById('error-area');
-        const errorTitle = document.getElementById('error-title');
-        const errorMessage = document.getElementById('error-message');
+        const errorArea = document.getElementById(CONFIG.ELEMENT_IDS.ERROR_AREA);
+        const errorTitle = document.getElementById(CONFIG.ELEMENT_IDS.ERROR_TITLE);
+        const errorMessage = document.getElementById(CONFIG.ELEMENT_IDS.ERROR_MESSAGE);
 
         if (errorTitle) errorTitle.textContent = title;
         if (errorMessage) errorMessage.textContent = message;
-        if (errorArea) errorArea.classList.remove('hidden');
+        if (errorArea) errorArea.classList.remove(CONFIG.CSS_CLASSES.HIDDEN);
 
         // 다른 영역 숨기기
-        this.hideElement('upload-area');
-        this.hideElement('progress-area');
-        this.hideElement('content-area');
+        this.hideElement(CONFIG.ELEMENT_IDS.UPLOAD_AREA);
+        this.hideElement(CONFIG.ELEMENT_IDS.PROGRESS_AREA);
+        this.hideElement(CONFIG.ELEMENT_IDS.CONTENT_AREA);
     },
 
     /**
      * 에러 영역 숨기기
      */
     hideError() {
-        this.hideElement('error-area');
+        this.hideElement(CONFIG.ELEMENT_IDS.ERROR_AREA);
     },
 
     /**
@@ -124,7 +124,7 @@ const Utils = {
      */
     showElement(elementId) {
         const element = document.getElementById(elementId);
-        if (element) element.classList.remove('hidden');
+        if (element) element.classList.remove(CONFIG.CSS_CLASSES.HIDDEN);
     },
 
     /**
@@ -133,17 +133,17 @@ const Utils = {
      */
     hideElement(elementId) {
         const element = document.getElementById(elementId);
-        if (element) element.classList.add('hidden');
+        if (element) element.classList.add(CONFIG.CSS_CLASSES.HIDDEN);
     },
 
     /**
      * 모든 컨텐츠 영역 숨기기
      */
     hideAllContentAreas() {
-        this.hideElement('upload-area');
-        this.hideElement('progress-area');
-        this.hideElement('content-area');
-        this.hideElement('error-area');
+        this.hideElement(CONFIG.ELEMENT_IDS.UPLOAD_AREA);
+        this.hideElement(CONFIG.ELEMENT_IDS.PROGRESS_AREA);
+        this.hideElement(CONFIG.ELEMENT_IDS.CONTENT_AREA);
+        this.hideElement(CONFIG.ELEMENT_IDS.ERROR_AREA);
     },
 
     /**
@@ -152,9 +152,9 @@ const Utils = {
      * @param {string} status - 상태 메시지
      */
     updateProgress(percent, status) {
-        const progressFill = document.getElementById('progress-fill');
-        const progressPercent = document.getElementById('progress-percent');
-        const progressStatus = document.getElementById('progress-status');
+        const progressFill = document.getElementById(CONFIG.ELEMENT_IDS.PROGRESS_FILL);
+        const progressPercent = document.getElementById(CONFIG.ELEMENT_IDS.PROGRESS_PERCENT);
+        const progressStatus = document.getElementById(CONFIG.ELEMENT_IDS.PROGRESS_STATUS);
 
         if (progressFill) progressFill.style.width = `${percent}%`;
         if (progressPercent) progressPercent.textContent = `${Math.round(percent)}%`;
@@ -165,9 +165,9 @@ const Utils = {
      * 진행률 표시 시작
      * @param {string} initialStatus - 초기 상태 메시지
      */
-    showProgress(initialStatus = '처리 중...') {
+    showProgress(initialStatus = CONFIG.MESSAGES.PROCESSING) {
         this.hideAllContentAreas();
-        this.showElement('progress-area');
+        this.showElement(CONFIG.ELEMENT_IDS.PROGRESS_AREA);
         this.updateProgress(0, initialStatus);
     },
 
@@ -175,7 +175,7 @@ const Utils = {
      * 진행률 숨기기
      */
     hideProgress() {
-        this.hideElement('progress-area');
+        this.hideElement(CONFIG.ELEMENT_IDS.PROGRESS_AREA);
     },
 
     /**
@@ -206,19 +206,22 @@ const Utils = {
      */
     validateFileSize(file, type) {
         const maxSizes = {
-            image: 10 * 1024 * 1024, // 10MB
-            pdf: 50 * 1024 * 1024    // 50MB
+            image: CONFIG.MAX_FILE_SIZE.IMAGE,
+            pdf: CONFIG.MAX_FILE_SIZE.PDF
         };
 
         const maxSize = maxSizes[type];
         if (!maxSize) {
-            return { valid: false, error: '지원하지 않는 파일 형식입니다.' };
+            return { valid: false, error: CONFIG.MESSAGES.VALIDATION_UNSUPPORTED_FORMAT };
         }
 
         if (file.size > maxSize) {
+            const errorMsg = type === 'image'
+                ? CONFIG.MESSAGES.VALIDATION_FILE_TOO_LARGE_IMAGE
+                : CONFIG.MESSAGES.VALIDATION_FILE_TOO_LARGE_PDF;
             return {
                 valid: false,
-                error: `파일 크기가 너무 큽니다. 최대 크기: ${this.formatFileSize(maxSize)}`
+                error: errorMsg
             };
         }
 

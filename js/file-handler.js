@@ -6,11 +6,8 @@
 class FileHandler {
     constructor() {
         this.supportedFormats = [
-            'image/jpeg',
-            'image/png',
-            'image/gif',
-            'image/webp',
-            'application/pdf'
+            ...CONFIG.SUPPORTED_FORMATS.IMAGE,
+            ...CONFIG.SUPPORTED_FORMATS.PDF
         ];
 
         this.currentFile = null;
@@ -26,7 +23,7 @@ class FileHandler {
         if (!file) {
             return {
                 valid: false,
-                error: '파일이 선택되지 않았습니다.'
+                error: CONFIG.MESSAGES.VALIDATION_NO_FILE
             };
         }
 
@@ -34,7 +31,7 @@ class FileHandler {
         if (!this.supportedFormats.includes(file.type)) {
             return {
                 valid: false,
-                error: `지원하지 않는 파일 형식입니다.\n지원 형식: JPEG, PNG, GIF, WebP, PDF`
+                error: CONFIG.MESSAGES.VALIDATION_UNSUPPORTED_FORMAT
             };
         }
 
@@ -100,7 +97,7 @@ class FileHandler {
         }
 
         // 진행 상태 표시
-        Utils.showProgress('이미지 로딩 중...');
+        Utils.showProgress(CONFIG.MESSAGES.IMAGE_LOADING);
 
         try {
             // 이미지 로드
@@ -130,7 +127,7 @@ class FileHandler {
             if (pdfContainer) pdfContainer.style.display = 'none';
 
             // 성공 메시지
-            Utils.showToast('이미지 처리가 완료되었습니다.', 'success');
+            Utils.showToast(CONFIG.MESSAGES.IMAGE_COMPLETE, 'success');
 
         } catch (error) {
             Utils.hideProgress();
@@ -150,7 +147,7 @@ class FileHandler {
         }
 
         // 진행 상태 표시
-        Utils.showProgress('PDF 로딩 중...');
+        Utils.showProgress(CONFIG.MESSAGES.PDF_LOADING);
 
         try {
             // PDF Handler 초기화 (첫 실행 시)
@@ -206,8 +203,8 @@ class FileHandler {
         if (!infoPanel) return;
 
         infoPanel.innerHTML = `
-            💡 <strong>팁:</strong> PDF의 텍스트를 마우스로 드래그하여 선택하고 복사할 수 있습니다. 브라우저의 PDF 뷰어 컨트롤을 사용하여 페이지 이동, 줌, 인쇄 등을 할 수 있습니다.<br>
-            📄 <strong>PDF 기능:</strong> 텍스트 선택/복사, 페이지 네비게이션, 확대/축소, 인쇄, 다운로드 - 모두 브라우저 내장 기능 사용
+            ${CONFIG.MESSAGES.INFO_TIP_PDF}<br>
+            ${CONFIG.MESSAGES.INFO_PDF_FEATURES}
         `;
     }
 

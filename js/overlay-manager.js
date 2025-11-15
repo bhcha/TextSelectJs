@@ -118,8 +118,11 @@ class OverlayManager {
      * @returns {number} 폰트 크기 (px)
      */
     calculateFontSize(height) {
-        // 높이의 80% 정도로 폰트 크기 설정
-        return Math.max(10, Math.min(height * 0.8, 100));
+        // 높이의 비율로 폰트 크기 설정
+        return Math.max(
+            CONFIG.OVERLAY.FONT_SIZE.MIN,
+            Math.min(height * CONFIG.OVERLAY.FONT_SIZE.RATIO, CONFIG.OVERLAY.FONT_SIZE.MAX)
+        );
     }
 
     /**
@@ -414,9 +417,13 @@ class OverlayManager {
         const wordCount = ocrData.words.length;
         const avgConfidence = ocrData.metadata?.averageConfidence || 0;
 
+        const resultMessage = CONFIG.MESSAGES.INFO_OCR_RESULT
+            .replace('{wordCount}', wordCount)
+            .replace('{avgConfidence}', avgConfidence);
+
         infoPanel.innerHTML = `
-            💡 <strong>팁:</strong> 마우스로 텍스트를 드래그하여 선택하고 Ctrl+C (또는 ⌘+C)로 복사할 수 있습니다. 다른 파일을 드래그앤드롭하여 변경할 수 있습니다.<br>
-            📊 <strong>인식 결과:</strong> ${wordCount}개 단어 인식 완료 | 평균 정확도: ${avgConfidence}%
+            ${CONFIG.MESSAGES.INFO_TIP_IMAGE}<br>
+            ${resultMessage}
         `;
     }
 
